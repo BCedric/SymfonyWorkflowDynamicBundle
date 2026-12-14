@@ -4,6 +4,7 @@ namespace BCedric\SymfonyWorkflowDynamicBundle\Entity;
 
 use BCedric\SymfonyWorkflowDynamicBundle\Repository\WorkflowTransitionRepository;
 use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\ORM\Mapping\JoinTable;
 
@@ -17,11 +18,11 @@ class WorkflowTransition
 
     #[ORM\ManyToMany(targetEntity: WorkflowPlace::class)]
     #[JoinTable(name: 'transition_fromPlaces')]
-    private $fromPlaces;
+    private Collection $fromPlaces;
 
     #[ORM\ManyToMany(targetEntity: WorkflowPlace::class)]
     #[JoinTable(name: 'transition_toPlaces')]
-    private $toPlaces;
+    private Collection $toPlaces;
 
     #[ORM\Column(length: 255)]
     private ?string $name = null;
@@ -31,6 +32,9 @@ class WorkflowTransition
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $guard = null;
+
+    #[ORM\Column(options: ['default' => null])]
+    private ?array $metadata = null;
 
 
     public function __construct()
@@ -140,6 +144,18 @@ class WorkflowTransition
     public function setGuard(?string $guard): static
     {
         $this->guard = $guard;
+
+        return $this;
+    }
+
+    public function getMetadata(): ?array
+    {
+        return $this->metadata;
+    }
+
+    public function setMetadata(?array $metadata): static
+    {
+        $this->metadata = $metadata;
 
         return $this;
     }

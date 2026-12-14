@@ -19,6 +19,9 @@ class WorkflowPlace
     #[ORM\Column(length: 255)]
     private ?string $target = null;
 
+    #[ORM\Column(options: ['default' => null])]
+    private ?array $metadata = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -44,6 +47,18 @@ class WorkflowPlace
     public function setTarget(string $target): static
     {
         $this->target = $target;
+
+        return $this;
+    }
+
+    public function getMetadata(): ?array
+    {
+        return $this->metadata;
+    }
+
+    public function setMetadata(?array $metadata): static
+    {
+        $this->metadata = $metadata;
 
         return $this;
     }

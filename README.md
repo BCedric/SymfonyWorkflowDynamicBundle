@@ -48,6 +48,9 @@ dynamic_workflow.entity_test:
           - { name: workflow.dynamic_loader, target: 'App\Entity\EntityTest' }
 ```
 
+Si l'erreur suivante apparaît : "Attempted to load class "BCedricSymfonyWorkflowDynamicBundle" from namespace "BCedric\SymfonyWorkflowDynamicBundle".\n
+Did you forget a "use" statement for another namespace?", lancer la commande `composer dump-autoload`
+
 ## Entity
 
 - Pour créer une classe sur laquelle appliquer un workflow, celle-ci doit étendre la classe `WorkflowEntity`

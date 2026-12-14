@@ -5,10 +5,12 @@ namespace BCedric\SymfonyWorkflowDynamicBundle\Service;
 use BCedric\SymfonyWorkflowDynamicBundle\Entity\WorkflowPlace;
 use BCedric\SymfonyWorkflowDynamicBundle\Entity\WorkflowTransition;
 use Doctrine\ORM\EntityManagerInterface;
+use SplObjectStorage;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Workflow\DefinitionBuilder;
 use Symfony\Component\Workflow\MarkingStore\MethodMarkingStore;
+use Symfony\Component\Workflow\Metadata\InMemoryMetadataStore;
 use Symfony\Component\Workflow\Registry;
 use Symfony\Component\Workflow\SupportStrategy\InstanceOfSupportStrategy;
 use Symfony\Component\Workflow\Transition;
@@ -49,17 +51,19 @@ class DynamicWorkflowLoader
             ->getRepository(WorkflowTransition::class)
             ->findBy(['target' => $target]);
 
-        // if ($target == 'BCedric\SymfonyWorkflowDynamicBundle\Entity\EntityTest2') {
-        //     dd($transitions);
-        // }
 
         $definitionBuilder = new DefinitionBuilder();
 
+        $placesWithMetadata = [];
         foreach ($places as $place) {
             $definitionBuilder->addPlace($place->getName());
+            if (!empty($place->getMetadata())) {
+                $placesWithMetadata[$place->getName()] = $place->getMetadata();
+            }
         }
 
         $dispatcher = new EventDispatcher;
+        $transitionsWithMetadata = new SplObjectStorage();
         foreach ($transitions as $transition) {
             $transitionObj = new Transition(
                 $transition->getName(),
@@ -67,13 +71,19 @@ class DynamicWorkflowLoader
                 array_map(fn($place) => $place->getName(), $transition->getToPlaces()->toArray())
             );
 
+            if (!empty($transition->getMetadata())) {
+                $transitionsWithMetadata->offsetSet($transitionObj, $transition->getMetadata());
+                $placesWithMetadata[$place->getName()] = $place->getMetadata();
+            }
+
             $definitionBuilder->addTransition($transitionObj, []);
         }
 
+        $metadataStore = new InMemoryMetadataStore([], $placesWithMetadata, $transitionsWithMetadata);
 
+        $definitionBuilder->setMetadataStore($metadataStore);
 
         $definition = $definitionBuilder->build();
-
         $marking = new MethodMarkingStore();
 
         $workflow =  new Workflow(
