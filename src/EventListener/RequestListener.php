@@ -12,6 +12,7 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
 
 class RequestListener
 {
+    private $wfLoaded = false;
 
     public function __construct(
         private readonly DynamicWorkflowServiceFactory $dynamicWorkflowServiceFactory,
@@ -21,7 +22,10 @@ class RequestListener
     #[AsEventListener()]
     public function onKernelRequest(RequestEvent $event): void
     {
-        $this->dynamicWorkflowLoader->loadWorkflows();
+        if (!$this->wfLoaded) {
+            $this->dynamicWorkflowLoader->loadWorkflows();
+            $this->wfLoaded = true;
+        }
     }
 
     #[AsEventListener()]
